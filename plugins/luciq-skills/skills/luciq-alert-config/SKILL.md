@@ -131,13 +131,15 @@ Encode to the wire format the tool expects — getting this wrong silently malfo
 - **Notification frequency** (`frequency` on `forward` and `send_email`) exists on Crashes
   rules only. It is a cap: at most one notification per period, never one on a schedule.
   Take the codes from init `frequencies[].key`; init's `write_notes` say what each code means.
-  When init lists code 6, code 0 is "Once" and code 6 is "Every 24 hours".
-  When init has no code 6, code 0 on `send_email` means at most once every 24 hours.
-  On most crash triggers the cap counts per crash group and destination, across all rules.
+  Code 0 is "Once". Code 6 is "Every 24 hours".
+  `send_email` refuses code 0. Omitted on `send_email`, code 6 is stored.
+  On most crash triggers, a forward counts the cap per crash group and destination, across
+  all rules. `send_email` counts it per rule.
   On `configurable_velocity_alert` and `crash_affecting_percentage_of_users` it counts per
   crash group, destination and this rule, and per app version where the rule splits by app
-  version. `accelerating_crash` and `crash_reopened` forwards ignore it. When a Crashes rule
-  notifies Slack, Teams or PagerDuty, ask which frequency the user wants.
+  version. Forwards on `crash_reported`, `velocity_alert`, `accelerating_crash` and
+  `crash_reopened` ignore it. When a Crashes rule notifies Slack, Teams or PagerDuty, ask
+  which frequency the user wants.
 - **Operation**: `0` = AND, `1` = OR (a plain integer, not a string).
 
 Value ranges (a value outside the range is invalid — fix it or ask, don't send it):

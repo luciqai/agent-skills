@@ -77,7 +77,7 @@ Map the cause to the right remediation:
 | Exact duplicate of another rule | same `type` + `trigger` + `conditions` as a sibling | **merge** (keep one, delete the other) |
 | Fully redundant / obsolete | superseded by a broader rule, or watches a retired metric | **disable** (dashboard only — see Step 6) or **delete** |
 
-Code 0 is "Once": at most one notification per crash group and destination. A longer frequency helps only when the action uses another code. When init has no code 6, code 0 on `send_email` means at most once every 24 hours. `accelerating_crash` and `crash_reopened` forwards ignore frequency.
+Code 0 is "Once": at most one notification per crash group and destination. A longer frequency helps only when the action uses another code. `send_email` has no "Once"; its default is code 6, at most once every 24 hours per rule. Forwards on `crash_reported`, `velocity_alert`, `accelerating_crash` and `crash_reopened` ignore frequency.
 
 ### Step 4. Protect safety-critical alerts
 
