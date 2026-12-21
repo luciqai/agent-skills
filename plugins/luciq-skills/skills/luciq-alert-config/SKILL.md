@@ -132,9 +132,10 @@ Encode to the wire format the tool expects — getting this wrong silently malfo
   rules only. It is a cap: at most one notification per period, never one on a schedule.
   Take the codes from init `frequencies[].key`; init's `write_notes` say what each code means.
   Code 0 is "Once". Code 6 is "Every 24 hours".
-  `send_email` refuses code 0. Omitted on `send_email`, code 6 is stored.
+  `send_email` and a Linear forward on `occurrence_reported` refuse code 0. Omitted there,
+  code 6 is stored.
   On most crash triggers, a forward counts the cap per crash group and destination, across
-  all rules. `send_email` counts it per rule.
+  all rules. `send_email` counts it per crash group and rule.
   On `configurable_velocity_alert` and `crash_affecting_percentage_of_users` it counts per
   crash group, destination and this rule, and per app version where the rule splits by app
   version. Forwards on `crash_reported`, `velocity_alert`, `accelerating_crash` and
