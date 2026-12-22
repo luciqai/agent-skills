@@ -129,16 +129,19 @@ Encode to the wire format the tool expects — getting this wrong silently malfo
   recipients. `{ "developer_ids": ["all"] }` emails every app member: use it only when the
   user asks for that.
 - **Notification frequency** (`frequency` on `forward` and `send_email`) exists on Crashes
-  rules only. It is a cap: at most one notification per period, never one on a schedule.
+  rules only. It is a limit: at most one notification per period, never one on a schedule.
   Take the codes from init `frequencies[].key`; init's `write_notes` say what each code means.
-  Code 0 is "Once". Code 6 is "Every 24 hours".
+  Code 0 is once per crash group: one message, ever. Code 6 is "Every 24 hours".
   `send_email` and a Linear forward on `occurrence_reported` refuse code 0. Omitted there,
   code 6 is stored.
-  On most crash triggers, a forward counts the cap per crash group and destination, across
-  all rules. `send_email` counts it per crash group and rule.
-  On `configurable_velocity_alert` and `crash_affecting_percentage_of_users` it counts per
-  crash group, destination and this rule, and per app version where the rule splits by app
-  version. Forwards on `crash_reported`, `velocity_alert`, `accelerating_crash` and
+  On most crash triggers, the limit on a forward applies to each crash group and destination
+  separately. If another rule already sent the same crash group to the same destination, that
+  counts toward the limit. The limit on `send_email` applies to each crash group and rule
+  separately.
+  On `configurable_velocity_alert` and `crash_affecting_percentage_of_users`, the limit on a
+  forward applies to each crash group, destination and rule separately. Both apply it per app
+  version only with `breakout_by` `app_version`.
+  Forwards on `crash_reported`, `velocity_alert`, `accelerating_crash` and
   `crash_reopened` ignore it. When a Crashes rule notifies Slack, Teams or PagerDuty, ask
   which frequency the user wants.
 - **Operation**: `0` = AND, `1` = OR (a plain integer, not a string).

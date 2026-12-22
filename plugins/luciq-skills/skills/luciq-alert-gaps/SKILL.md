@@ -50,7 +50,7 @@ Luciq creates predefined rules for each new app, and this baseline follows their
 
 These thresholds are the bar. Use them as the rule threshold, and as the line for deciding whether a *current* value is "unhealthy enough" to be a gap.
 
-When the user asks when a new rule will be checked: 24-hour crash-free sessions, crash-free users and ANR-free users run daily at 00:00 UTC. APM, Frustration-free sessions and ANR-free sessions run about 1 hour after new data.
+When the user asks when a new rule will be checked: 24-hour crash-free sessions, crash-free users and ANR-free users run daily at 00:00 UTC. APM, Frustration-free sessions and ANR-free sessions are checked within 1 hour of new data.
 
 ## Workflow
 
