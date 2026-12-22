@@ -315,7 +315,7 @@ Re-readable next week. Hand-off-able to a teammate. Queryable by `luciq-debug` l
 
 Per-product cards (apply targets, style-match rules, what's-left-for-you copy) live in `references/product-cards.md` and are the source of truth — easy for the DX/PMM team to edit without touching the skill prompt.
 
-**Capabilities not in the buckets.** Several Luciq capabilities are auto-derived from configured products, live entirely on the dashboard, or need Luciq support / account-admin enablement — they're not products to apply during the walk. Frustration-Free Sessions, App Health Dashboard, Issues List, Business Impact, Alerts & Rules, Rollout Management, Team Ownership, One Code Apps, and the Detect / Resolve / Release AI agents fall in this category. The skill catalogues them in `references/post-onboarding-capabilities.md` and surfaces them in the handoff doc under "Dashboard capabilities now active" and "Capabilities that unlock later" — never in the Phase-3 buckets.
+**Capabilities not in the buckets.** Several Luciq capabilities are auto-derived from configured products, live entirely on the dashboard, or need Luciq support / account-admin enablement — they're not products to apply during the walk. Frustration-Free Sessions, App Health Dashboard, Issues List, Business Impact, Alerts & rules, Rollout Management, Team Ownership, One Code Apps, and the Detect / Resolve / Release AI agents fall in this category. The skill catalogues them in `references/post-onboarding-capabilities.md` and surfaces them in the handoff doc under "Dashboard capabilities now active" and "Capabilities that unlock later" — never in the Phase-3 buckets.
 
 ### What mobile observability SDKs the skill detects
 

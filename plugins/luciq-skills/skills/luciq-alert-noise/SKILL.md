@@ -37,7 +37,7 @@ You MUST base every "this alert is noisy" claim on a value the MCP returned. Do 
 
 ## What "noisy" means
 
-Luciq counts how often each rule's conditions are met today and on the previous 6 UTC days, and exposes it as `conditions_met_count` on the `read_alerts` list response (the trigger count on the dashboard's **Alerts & Rules** page). This skill uses `> 4` matches as the entry filter for "look closer", not as the verdict. The 4 is this skill's cut-off, not a product setting.
+Luciq counts how often each rule's conditions are met today and on the previous 6 UTC days, and exposes it as `conditions_met_count` on the `read_alerts` list response (the trigger count on the dashboard's **Alerts & rules** page). This skill uses `> 4` matches as the entry filter for "look closer", not as the verdict. The 4 is this skill's cut-off, not a product setting.
 
 A rule is genuinely noisy when both hold:
 1. It matches often (`conditions_met_count` is high relative to the others, and well above 4), AND
@@ -104,7 +104,7 @@ For each rule the user approves:
 4. Confirm each change back to the user with the new effective behavior.
 
 Two limits of the MCP:
-- **No disable.** `write_alerts` only creates, updates, and deletes; its description lists enable/disable as not supported yet, and there is no mute. For an approved disable, tell the user to disable the rule on the dashboard's **Alerts & Rules** page. Don't delete instead unless they approved deletion; a delete also deletes the rule's incidents. If a later `write_alerts` lists an enable/disable action, use it.
+- **No disable.** `write_alerts` only creates, updates, and deletes; its description lists enable/disable as not supported yet, and there is no mute. For an approved disable, tell the user to disable the rule on the dashboard's **Alerts & rules** page. Don't delete instead unless they approved deletion; a delete also deletes the rule's incidents. If a later `write_alerts` lists an enable/disable action, use it.
 - **Predefined rules refuse edits** (observed Sep 2026). Rules Luciq created with the app environment reject any update — threshold or recipients included — with "Trigger can not be changed" (the dashboard too). On that error, say so, offer a custom rule with the tuned threshold/recipients, and have the user turn the predefined one off on the dashboard.
 
 Respect the payload rules the `write_alerts` tool documents — most importantly: Overall-app/Release-rollout Frustration-free sessions (`apdex`) thresholds are 0–1 decimals (send `0.9`, not `90`); all other percentages are literal; operators are stringified integers; and you may only use types/triggers/conditions that `init` exposes for this app.

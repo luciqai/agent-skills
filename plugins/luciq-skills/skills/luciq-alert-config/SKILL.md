@@ -48,7 +48,7 @@ For inspect, call `read_alerts(list/details)` and answer. For the rest, continue
 **Enable / disable:** the MCP can't disable or re-enable a rule. `write_alerts` only creates,
 updates, and deletes; its description lists enable/disable as not supported yet, and `update`
 has no `status` field. There is no mute. Say so plainly and point the user to the rule on the
-dashboard's **Alerts & Rules** page to disable it. If a later `write_alerts` lists an enable/disable
+dashboard's **Alerts & rules** page to disable it. If a later `write_alerts` lists an enable/disable
 action, use that action. Don't delete a rule as a stand-in for disabling it unless the user
 asks for deletion.
 
@@ -171,7 +171,7 @@ As of Sep 2026 `write_alerts update` rejects *any* change to them — threshold 
 recipients included — with "Trigger can not be changed"; the dashboard behaves the same.
 On that error, say it's a predefined rule that can't be edited, offer to create a custom
 rule with the threshold/recipients the user wants, and tell them to turn the predefined
-one off (disable it) on the **Alerts & Rules** page so both don't fire.
+one off (disable it) on the **Alerts & rules** page so both don't fire.
 
 ## Style
 
