@@ -77,7 +77,7 @@ Map the cause to the right remediation:
 | Exact duplicate of another rule | same `type` + `trigger` + `conditions` as a sibling | **merge** (keep one, delete the other) |
 | Fully redundant / obsolete | superseded by a broader rule, or watches a retired metric | **disable** (dashboard only — see Step 6) or **delete** |
 
-Code 0 is once per crash group: one message, ever. A longer frequency helps only when the action uses another code. `send_email` refuses code 0. Its default is code 6: at most one email every 24 hours. That limit applies to each crash group and rule separately. Forwards on `crash_reported`, `velocity_alert`, `accelerating_crash` and `crash_reopened` ignore frequency.
+Code 0 is once per crash group: one message, ever. A longer frequency helps only when the action uses another code. `send_email` refuses code 0. Its default is code 6: at most one email every 24 hours. That limit applies to each crash group and rule separately. Forwards on `crash_reported`, `velocity_alert` and `accelerating_crash` ignore frequency. On `crash_reopened`, Slack, Teams and PagerDuty forwards take a frequency. Their limit counts only this rule's own messages.
 
 ### Step 4. Protect safety-critical alerts
 

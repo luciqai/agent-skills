@@ -134,16 +134,20 @@ Encode to the wire format the tool expects — getting this wrong silently malfo
   Code 0 is once per crash group: one message, ever. Code 6 is "Every 24 hours".
   `send_email` and a Linear forward on `occurrence_reported` refuse code 0. Omitted there,
   code 6 is stored.
-  On most crash triggers, the limit on a forward applies to each crash group and destination
-  separately. If another rule already sent the same crash group to the same destination, that
-  counts toward the limit. The limit on `send_email` applies to each crash group and rule
-  separately.
+  On `occurrence_reported`, `occurrences_count_in_time`, `affected_users_in_time` and
+  `occurrences_and_affected_users_count_in_time`, the limit on a forward applies to each crash
+  group and destination separately. If another rule already sent the same crash group to the
+  same destination, that counts toward the limit. For a Linear forward on
+  `occurrence_reported`, a message from another rule does not reliably count toward the limit.
+  The limit on `send_email` applies to each crash group and rule separately.
   On `configurable_velocity_alert` and `crash_affecting_percentage_of_users`, the limit on a
   forward applies to each crash group, destination and rule separately. Both apply it per app
   version only with `breakout_by` `app_version`.
-  Forwards on `crash_reported`, `velocity_alert`, `accelerating_crash` and
-  `crash_reopened` ignore it. When a Crashes rule notifies Slack, Teams or PagerDuty, ask
-  which frequency the user wants.
+  On `crash_reopened`, only Slack, Teams and PagerDuty forwards take a frequency. The limit
+  applies to each crash group, destination and rule separately. Omitted, every reactivation
+  sends.
+  Forwards on `crash_reported`, `velocity_alert` and `accelerating_crash` ignore it. When a
+  Crashes rule notifies Slack, Teams or PagerDuty, ask which frequency the user wants.
 - **Operation**: `0` = AND, `1` = OR (a plain integer, not a string).
 
 Value ranges (a value outside the range is invalid — fix it or ask, don't send it):
