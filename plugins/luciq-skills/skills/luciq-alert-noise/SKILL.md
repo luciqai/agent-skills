@@ -92,7 +92,7 @@ If one of these is loud: on a crash rule, recommend a longer **frequency** or a 
 
 ### Step 5. Present the plan before touching anything
 
-Output a per-rule table the user can approve: rule title, why it's noisy (cite `conditions_met_count` and the diagnosis), and the proposed remediation. Group safety-critical rules separately so the user sees they're handled conservatively. Do not write yet.
+Output a per-rule table the user can approve: rule title, why it's noisy (cite `conditions_met_count` and the diagnosis), and the proposed remediation. Raising a threshold or changing the time window deletes the rule's incidents, with the same exceptions as a delete (see Step 6): say so next to those rules. Group safety-critical rules separately so the user sees they're handled conservatively. Do not write yet.
 
 ### Step 6. Apply approved remediations
 
@@ -104,7 +104,7 @@ For each rule the user approves:
 4. Confirm each change back to the user with the new effective behavior.
 
 Two limits of the MCP:
-- **No disable.** `write_alerts` only creates, updates, and deletes; its description lists enable/disable as not supported yet, and there is no mute. For an approved disable, tell the user to disable the rule on the dashboard's **Alerts & rules** page. Don't delete instead unless they approved deletion; a delete also deletes the rule's incidents. If a later `write_alerts` lists an enable/disable action, use it.
+- **No disable.** `write_alerts` only creates, updates, and deletes; its description lists enable/disable as not supported yet, and there is no mute. For an approved disable, tell the user to disable the rule on the dashboard's **Alerts & rules** page. Don't delete instead unless they approved deletion; a delete also deletes the rule's incidents, except that "Percentage of affected users" rules keep their ANR, OOM and Non-fatal incidents and "A crash is affecting sessions" rules keep their OOM and Non-fatal incidents. If a later `write_alerts` lists an enable/disable action, use it.
 - **Predefined rules refuse edits** (observed Sep 2026). Rules Luciq created with the app environment reject any update — threshold or recipients included — with "Trigger can not be changed" (the dashboard too). On that error, say so, offer a custom rule with the tuned threshold/recipients, and have the user turn the predefined one off on the dashboard.
 
 Respect the payload rules the `write_alerts` tool documents — most importantly: Overall-app/Release-rollout Frustration-free sessions (`apdex`) thresholds are 0–1 decimals (send `0.9`, not `90`); all other percentages are literal; operators are stringified integers; and you may only use types/triggers/conditions that `init` exposes for this app.
