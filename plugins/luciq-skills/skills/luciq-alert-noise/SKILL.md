@@ -1,6 +1,6 @@
 ---
 name: luciq-alert-noise
-description: Use when the user wants to reduce noisy, chatty, or spammy Luciq alerts, cut alert fatigue, or stop being over-notified. Triggers include "my alerts are too noisy", "I get too many alert emails/notifications", "alerts are firing constantly", "clean up / tune / audit my alerts", "which alerts are spammy", "stop paging me so much", or asking which alert rules fire too often. Inspects each rule's trigger count (`conditions_met_count`) via the Luciq MCP and recommends targeted fixes (raise threshold, narrow scope, a longer notification frequency (crash rules), merge, or disable) — never blindly silencing a safety-critical alert.
+description: Use when the user wants to reduce noisy, chatty, or spammy Luciq alerts, cut alert fatigue, or stop being over-notified. Triggers include "my alerts are too noisy", "I get too many alert emails/notifications", "alerts are firing constantly", "clean up / tune / audit my alerts", "which alerts are spammy", "stop paging me so much", or asking which alert rules fire too often. Inspects each rule's trigger count (`conditions_met_count`) via the Luciq MCP and recommends targeted fixes (raise threshold, narrow scope, a longer period in Notify at most (crash rules), merge, or disable) — never blindly silencing a safety-critical alert.
 ---
 
 # Luciq Alert Noise Reduction
@@ -43,13 +43,13 @@ A rule is genuinely noisy when both hold:
 1. It matches often (`conditions_met_count` is high relative to the others, and well above 4), AND
 2. Each match is not worth a separate notification — because the threshold is trivially low, the scope is too broad (no conditions), it duplicates another rule, or it pages on a non-actionable signal.
 
-A rule that matches often **and every match matters** (a real incident stream) is not noise. The fix there is a longer notification frequency (crash rules only), not weakening the *detection*.
+A rule that matches often **and every match matters** (a real incident stream) is not noise. The fix there is a longer period in **Notify at most** (crash rules only), not weakening the *detection*.
 
 ## Workflow
 
 ### Step 1. Pull the alert inventory
 
-Call `read_alerts(action: "list", sort_by: "highest_triggered_count", sort_direction: "desc")`. This is the spine of the audit. Note for each rule: `ulid`, `type`, `trigger`, `conditions`, `actions` (and any `frequency`, the Notification frequency), `status`, and `conditions_met_count`.
+Call `read_alerts(action: "list", sort_by: "highest_triggered_count", sort_direction: "desc")`. This is the spine of the audit. Note for each rule: `ulid`, `type`, `trigger`, `conditions`, `actions` (and any `frequency`, the Notify at most setting), `status`, and `conditions_met_count`.
 
 Drop disabled rules from consideration — a disabled rule is already silent. Say so if the user asked about one.
 
@@ -72,7 +72,7 @@ Map the cause to the right remediation:
 | --- | --- | --- |
 | Threshold trivially low | e.g. `occurrences_count > 1`, `crash_free_session < 99.9`, p95 just above normal | **raise_threshold** to a meaningful level |
 | Scope too broad | no `conditions`, fires on every crash/request/version (a no-condition crash rule also fires on handled non-fatals) | **narrow_conditions** (add app_version, key_metric, endpoint, Crash Type, etc.) |
-| Detection is right, paging is too frequent | threshold sound, matches are real, but notified on every match | **longer notification frequency** (crash rules only; set `frequency` on the action) |
+| Detection is right, paging is too frequent | threshold sound, matches are real, but notified on every match | **longer period in Notify at most** (crash rules only; set `frequency` on the action) |
 | Notifies the whole team | `send_email` with `developer_ids: ["all"]` — most predefined rules ship this way | **narrow recipients** to the owning developers / team |
 | Exact duplicate of another rule | same `type` + `trigger` + `conditions` as a sibling | **merge** (keep one, delete the other) |
 | Fully redundant / obsolete | superseded by a broader rule, or watches a retired metric | **disable** (dashboard only — see Step 6) or **delete** |
@@ -81,7 +81,7 @@ Code 0 is once per crash group: one message, ever. A longer frequency helps only
 
 ### Step 4. Protect safety-critical alerts
 
-Some alerts are *supposed* to fire loudly because each firing is an emergency. Never weaken detection or disable these — at most, set a longer notification frequency on crash rules. Overall app crash-free and ANR-free rules have no notification frequency: leave them unchanged. Treat as safety-critical:
+Some alerts are *supposed* to fire loudly because each firing is an emergency. Never weaken detection or disable these — at most, set a longer period in **Notify at most** on crash rules. Overall app crash-free and ANR-free rules have no Notify at most setting: leave them unchanged. Treat as safety-critical:
 
 - `crash_affecting_percentage_of_users`, `configurable_velocity_alert` (a crash hitting real users)
 - `crash_free_session` / `crash_free_users_overall` below ~95%
@@ -130,14 +130,14 @@ Every remediation you apply goes through `write_alerts`. Produce a valid payload
 ## Style
 
 - Quantify every claim: "matched 47 times in 7 days" beats "fires a lot".
-- Prefer the least destructive fix that works: raise/narrow/set a longer notification frequency before disable; disable before delete.
+- Prefer the least destructive fix that works: raise/narrow/set a longer period in Notify at most before disable; disable before delete.
 - One change per rule per pass. Don't stack five edits and lose the thread.
 - Never present a write as done before it returns success.
 
 ## Red Flags — STOP and surface to the user
 
-- "This alert fires constantly, so disable it" — check first whether each match is a real incident. If so, set a longer notification frequency (crash rules), don't silence.
-- "It's a crash-affecting-users rule that matched 40 times, let's turn it off." Never. That's the rule doing its job. Set a longer notification frequency.
+- "This alert fires constantly, so disable it" — check first whether each match is a real incident. If so, set a longer period in Notify at most (crash rules), don't silence.
+- "It's a crash-affecting-users rule that matched 40 times, let's turn it off." Never. That's the rule doing its job. Set a longer period in Notify at most.
 - "I'll guess the threshold should be ~50." Base it on the metric's normal range from the data, or ask. Don't pull numbers from nowhere.
 - "I'll update the rule without calling init." Don't — you'll send IDs/triggers the app may not support and the write will fail or silently corrupt the rule.
 - "The user said clean up, so I'll batch-disable everything loud." Get per-rule approval. Bulk-disabling is how coverage quietly disappears.

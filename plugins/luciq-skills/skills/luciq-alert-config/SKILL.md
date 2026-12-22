@@ -128,7 +128,7 @@ Encode to the wire format the tool expects — getting this wrong silently malfo
   propose only the current user (init's `write_notes` give the developer id) and confirm the
   recipients. `{ "developer_ids": ["all"] }` emails every app member: use it only when the
   user asks for that.
-- **Notification frequency** (`frequency` on `forward` and `send_email`) exists on Crashes
+- **Notify at most** (`frequency` on `forward` and `send_email`) exists on Crashes
   rules only. It is a limit: at most one notification per period, never one on a schedule.
   Take the codes from init `frequencies[].key`; init's `write_notes` say what each code means.
   Code 0 is once per crash group: one message, ever. Code 6 is "Every 24 hours".
