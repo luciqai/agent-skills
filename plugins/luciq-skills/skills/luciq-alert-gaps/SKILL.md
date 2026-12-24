@@ -101,7 +101,7 @@ Wire encoding the tool expects (get it right or the rule is silently malformed):
 - Frustration-free sessions (`apdex`, Overall app) thresholds are **0–1 decimals** (`0.8`, not `80`). failure_rate / crash-free / dropoff are literal percentages.
 - p95/p50 thresholds are in **seconds**, not milliseconds.
 - Lookup values (developer / team / tracking-tool IDs) come from init, never invented.
-- APM rules are checked only when the window has more than 100 occurrences (requests, launches, flows or screen visits), unless the rule has its own Count condition, which replaces that floor. Below the floor the check counts as not met and resolves an open incident.
+- APM rules are checked only when the window has more than 100 occurrences (requests, launches, flows or screen visits), unless the rule has its own Count condition, which replaces that floor. Below the floor the check counts as not met and resolves an open triggered alert.
 
 ### Step 6. Pick a delivery channel
 
