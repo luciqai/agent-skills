@@ -13,7 +13,7 @@ Find the alert rules that fire too often to be useful, and fix them at the sourc
 - The user wants to **create, change, or manage one specific alert** they describe — use `luciq-alert-config`.
 - The user is investigating *why* something crashed/hung — use `luciq-debug`.
 - First-time SDK install or wiring `Luciq.start(...)` — use `luciq-setup`.
-- The user wants to resolve or reopen a specific incident, not change the rule. That is a one-call `write_incidents` action, not a noise audit — confirm, then do it directly.
+- The user wants to resolve or reopen a specific triggered alert, not change the rule. That is a one-call `write_incidents` action, not a noise audit — confirm, then do it directly.
 
 If the request fits one of the above, STOP and route there.
 
@@ -28,10 +28,10 @@ Tools this skill uses (verbatim names):
 | `read_alerts` | `list` | All rules + their `conditions_met_count` (matches today and on the previous 6 UTC days) and current `status`. Sort by `highest_triggered_count` to surface the worst first. |
 | `read_alerts` | `details` | One rule as display text (not `write_alerts` input). Call before updating, to read its current values. |
 | `read_alerts` | `init` | Per-app catalog of valid types/triggers/conditions/actions/operators and lookup IDs. Call before any update. |
-| `read_incidents` | `list` | Incident history with `status` (`open`, `manual_resolve`, `automatic_resolve`), `type`, `count`, and timestamps. Use to judge whether each notification was actionable. |
+| `read_incidents` | `list` | Triggered alert history with `status` (`open`, `manual_resolve`, `automatic_resolve`), `type`, `count`, and timestamps. Use to judge whether each notification was actionable. |
 | `write_alerts` | `update` | Apply a remediation to a rule. State-changing — confirm first. |
 | `write_alerts` | `delete` | Remove a fully redundant rule. State-changing — confirm first. |
-| `write_incidents` | `resolve` | Resolve stale open incidents as a side cleanup. |
+| `write_incidents` | `resolve` | Resolve stale open triggered alerts as a side cleanup. |
 
 You MUST base every "this alert is noisy" claim on a value the MCP returned. Do not infer noise from a rule's title or your priors.
 
@@ -64,7 +64,7 @@ If nothing is loud, report that plainly — "no noisy alerts, here's what you ha
 
 ### Step 3. Diagnose each loud rule
 
-For each candidate, decide *why* it is loud before deciding the fix. When the count alone is ambiguous, call `read_incidents(action: "list", filters: { ... }, sort_by: "count")` to see whether the incidents were distinct real events or the same thing over and over. There is no filter by rule yet: match incidents to the rule by title and type.
+For each candidate, decide *why* it is loud before deciding the fix. When the count alone is ambiguous, call `read_incidents(action: "list", filters: { ... }, sort_by: "count")` to see whether the triggered alerts were distinct real events or the same thing over and over. There is no filter by rule yet: match triggered alerts to the rule by title and type.
 
 Map the cause to the right remediation:
 
@@ -92,7 +92,7 @@ If one of these is loud: on a crash rule, recommend a longer **frequency** or a 
 
 ### Step 5. Present the plan before touching anything
 
-Output a per-rule table the user can approve: rule title, why it's noisy (cite `conditions_met_count` and the diagnosis), and the proposed remediation. Raising a threshold or changing the time window deletes the rule's incidents, with the same exceptions as a delete (see Step 6): say so next to those rules. Group safety-critical rules separately so the user sees they're handled conservatively. Do not write yet.
+Output a per-rule table the user can approve: rule title, why it's noisy (cite `conditions_met_count` and the diagnosis), and the proposed remediation. Raising a threshold or changing the time window deletes the rule's triggered alerts, with the same exceptions as a delete (see Step 6): say so next to those rules. Group safety-critical rules separately so the user sees they're handled conservatively. Do not write yet.
 
 ### Step 6. Apply approved remediations
 
@@ -104,14 +104,14 @@ For each rule the user approves:
 4. Confirm each change back to the user with the new effective behavior.
 
 Two limits of the MCP:
-- **No disable.** `write_alerts` only creates, updates, and deletes; its description lists enable/disable as not supported yet, and there is no mute. For an approved disable, tell the user to disable the rule on the dashboard's **Alerts & rules** page. Don't delete instead unless they approved deletion; a delete also deletes the rule's incidents, except that "Percentage of affected users" rules keep their ANR, OOM and Non-fatal incidents and "A crash is affecting sessions" rules keep their OOM and Non-fatal incidents. If a later `write_alerts` lists an enable/disable action, use it.
+- **No disable.** `write_alerts` only creates, updates, and deletes; its description lists enable/disable as not supported yet, and there is no mute. For an approved disable, tell the user to disable the rule on the dashboard's **Alerts & rules** page. Don't delete instead unless they approved deletion; a delete also deletes the rule's triggered alerts, except that "Rate of affected users" rules keep their ANR, OOM and Non-fatal triggered alerts and "Rate of crash occurrences" rules keep their OOM and Non-fatal triggered alerts. If a later `write_alerts` lists an enable/disable action, use it.
 - **Predefined rules refuse edits** (observed Sep 2026). Rules Luciq created with the app environment reject any update — threshold or recipients included — with "Trigger can not be changed" (the dashboard too). On that error, say so, offer a custom rule with the tuned threshold/recipients, and have the user turn the predefined one off on the dashboard.
 
 Respect the payload rules the `write_alerts` tool documents — most importantly: Overall-app/Release-rollout Frustration-free sessions (`apdex`) thresholds are 0–1 decimals (send `0.9`, not `90`); all other percentages are literal; operators are stringified integers; and you may only use types/triggers/conditions that `init` exposes for this app.
 
-### Step 7. Optional — resolve stale incidents
+### Step 7. Optional — resolve stale triggered alerts
 
-If the audit surfaced open incidents that are clearly stale (resolved in reality but still `open`), offer to resolve them via `write_incidents(action: "resolve", ulid)`. Resolving does not change the rule: the next matching check still notifies. This is cleanup, not noise reduction — keep it separate and only on request.
+If the audit surfaced open triggered alerts that are clearly stale (resolved in reality but still `open`), offer to resolve them via `write_incidents(action: "resolve", ulid)`. Resolving does not change the rule: the next matching check still notifies. This is cleanup, not noise reduction — keep it separate and only on request.
 
 ## Authoring changes correctly (read before any write_alerts call)
 

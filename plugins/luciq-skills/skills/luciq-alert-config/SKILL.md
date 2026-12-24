@@ -160,8 +160,8 @@ tool).
 ### Step 6. Write, then verify honestly
 
 Call `write_alerts(action, …)`. Confirm before creating/deleting if the intent was at all
-ambiguous. Always confirm a delete: it can't be undone, and it deletes the rule's incidents, except that "Percentage of affected users" rules keep their ANR, OOM and Non-fatal incidents and "A crash is affecting sessions" rules keep their OOM and Non-fatal incidents.
-Changing a rule's trigger, threshold, time window or per-app-version setting also deletes its incidents,
+ambiguous. Always confirm a delete: it can't be undone, and it deletes the rule's triggered alerts, except that "Rate of affected users" rules keep their ANR, OOM and Non-fatal triggered alerts and "Rate of crash occurrences" rules keep their OOM and Non-fatal triggered alerts.
+Changing a rule's trigger, threshold, time window or per-app-version setting also deletes its triggered alerts,
 with the same exceptions: say so when you confirm that change.
 A Crashes rule's trigger can't change after create; to switch it, create a new rule. If the tool returns an error (e.g. a 422: out of range, limit reached, id not
 found), **surface that failure plainly** — say what failed and why. Never report success
