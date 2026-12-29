@@ -89,6 +89,22 @@ struct MyApp: App {
 
 Verify the start signature on the live guide, and read the token from `Info.plist` as shown in `ios-token-injection.md` — never a string literal.
 
+## SwiftUI user steps
+
+In SwiftUI apps, interactions on SwiftUI views may be missing from User Steps and Repro Steps unless the app does at least one of the two things below. UIKit views need no extra setup. After adding the start call, tell the user and offer both. Apply only what they pick.
+
+- **Automatic:** add the `LuciqSwiftUIIntegrator` build tool. It records `Button`, `Toggle`, `Slider`, `Stepper` and `onTapGesture` as interactions. It edits the app's Swift files during the build and reverts them afterwards, so say that before adding it. Install steps: https://docs.luciq.ai/ios/setup-luciq-for-ios/integrate-luciq-on-ios/integrate-swiftui-automatic
+- **Manual:** log the interaction in the view's action. Use this for other controls and gestures, such as `Picker`, scrolls and long presses. API: https://docs.luciq.ai/ios/setup-luciq-for-ios/integrate-luciq-on-ios/integrate-swiftui#user-interactions-manual-approach
+
+```swift
+UserStep(event: .tap)
+    .setMessage("Pay now")
+    .setViewType(.button)
+    .logUserStep()
+```
+
+Don't use `Luciq.swizzleOnSwiftUIInteractions` for this. It is deprecated as of 19.14.0.
+
 ## Projects with no `Info.plist` file
 
 Projects created by Xcode 13+ usually set `GENERATE_INFOPLIST_FILE = YES` and have no `Info.plist` on disk. Check with:

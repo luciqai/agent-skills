@@ -194,6 +194,8 @@ Read `references/ios-spm.md` first. **Do not hand-edit `project.pbxproj`** — h
 2. Run `pod install` and `pod update Luciq` after user confirmation.
 3. Follow steps 4–5 above.
 
+**SwiftUI apps, with any install method:** after adding the start call, tell the user that interactions on SwiftUI views may be missing from User Steps and Repro Steps without extra setup. Offer the `LuciqSwiftUIIntegrator` build tool, manual logging, or both. See *SwiftUI user steps* in `references/ios-spm.md`.
+
 ### Android
 
 Verify exact dependency coordinates, version, and init signature against the live guide before applying — these change across releases. Latest version: `<release>` in https://repo1.maven.org/maven2/ai/luciq/library/luciq/maven-metadata.xml — use it for every `ai.luciq.library` artifact and the plugin. Snippets below are verified against SDK and plugin 19.12.1 on AGP 9.0.
@@ -463,6 +465,7 @@ Print:
 - File where init was added.
 - Invocation event configured.
 - Flutter: the network-logging add-on installed, or *"none — network requests won't appear in reports"*.
+- iOS apps with SwiftUI views: how SwiftUI user steps are recorded (integrator, manual logging or both), or *"not set up — interactions on SwiftUI views may be missing from User Steps and Repro Steps"*.
 - Masking rules applied (with file:line for each).
 - User identification call sites.
 - MCP / CLI wired status.

@@ -154,7 +154,7 @@ These confirm the smoke actually ran. They SKIP in tier T1 (telemetry-only mode)
 
 **Remediation when `S*` fail**:
 - `S1` missing → the harness Activity / View Controller isn't surfacing as `current_view` at the moment `forceCrash()` fires. Confirm the harness screen is foregrounded; in reuse mode confirm `harness.reused_surface.marker_view` matches what the screen actually surfaces.
-- `S2` empty → either user_steps is disabled at the workspace level (declare via `features.user_steps.workspace_disabled: true`) OR the SDK didn't capture steps during the smoke (the harness may need a few `Luciq.logUserEvent(...)` calls to make S2 deterministic).
+- `S2` empty → either user_steps is disabled at the workspace level (declare via `features.user_steps.workspace_disabled: true`) OR the SDK didn't capture steps during the smoke (the harness may need a few `Luciq.logUserEvent(...)` calls to make S2 deterministic). On iOS, also check whether the smoke ran on SwiftUI views: their interactions may be missing without `LuciqSwiftUIIntegrator` or manual `UserStep` logging. The integrator skips simulator builds unless `--enable-simulator` is passed. See the SwiftUI rows in `extractors-ios.md` › *Anti-patterns to flag*.
 
 ## PII (`P*`)
 
