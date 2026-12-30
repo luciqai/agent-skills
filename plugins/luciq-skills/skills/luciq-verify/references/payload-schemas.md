@@ -232,7 +232,8 @@ Verified live. Structurally similar to the crash payload but with **three meanin
       instabug_log: { is_empty_array, [url] },  # Luciq SDK's own internal log
       user_data:    { is_empty_array, [url] },
       network_log:  { is_empty_array, [url] },  # DEDICATED — direct C1-C7 evidence
-      user_events:  { is_empty_array, [url] }   # breadcrumbs / user steps — S2 / P1
+      user_steps:   { is_empty_array, [url] },  # taps, screen changes, UserStep logs — S2 / P1
+      user_events:  { is_empty_array, [url] }   # logUserEvent calls — P1
     }
   }
 }
@@ -240,7 +241,7 @@ Verified live. Structurally similar to the crash payload but with **three meanin
 
 ### Three differences from the crash payload
 
-1. **`state.logs` is split into 5 named archives** instead of one `compressed_logs` bundle. Each can be `is_empty_array: true` (no `url`) or `false` (with presigned URL). Structurally cleaner for the audit — parsers don't need to disambiguate row types.
+1. **`state.logs` is split into named archives** instead of one `compressed_logs` bundle. Each can be `is_empty_array: true` (no `url`) or `false` (with presigned URL). Structurally cleaner for the audit — parsers don't need to disambiguate row types.
 
 2. **`experiments` lives at the root** (sibling of `state`), not nested under `state.logs`. When no experiments are attached, the value is `null` (not `{ is_empty_array: true }`).
 
@@ -253,8 +254,8 @@ Verified live. Structurally similar to the crash payload but with **three meanin
 | C1–C7 redaction / headers | `state.logs.network_log.url` (fetch + parse) |
 | C8 experiments | root `experiments` value (object or `null`) |
 | C9 SDK warn/error | `state.logs.instabug_log.url` (Luciq SDK's own log — directly addresses this rule) |
-| S2 user steps | `state.logs.user_events.url` (fetch + parse) |
-| P1 PII over user steps | `state.logs.user_events.url` (fetch + parse) |
+| S2 user steps | `state.logs.user_steps.url` (fetch + parse) |
+| P1 PII over user steps | `state.logs.user_steps.url` + `state.logs.user_events.url` (fetch + parse) |
 | P2 PII over attributes | `state.fields.user_attributes` + `state.logs.user_data.url` |
 | P4 identity PII | `state.user.email/name`, `state.fields.email/user_name`, top-level `email` |
 
@@ -321,7 +322,7 @@ The `crash_patterns` tool occasionally returns `MCP error -32603: Internal error
 
 ### Presigned-URL freshness
 
-All log archive URLs (`compressed_logs`, `experiments`, `network_log`, `user_events`, `console_log`, `instabug_log`, `user_data`) are signed by CloudFront with an `Expires=<epoch>` query param. Treat them as ephemeral: fetch in the same phase that received the response. Late fetches return 403 / SignatureDoesNotMatch.
+All log archive URLs (`compressed_logs`, `experiments`, `network_log`, `user_steps`, `user_events`, `console_log`, `instabug_log`, `user_data`) are signed by CloudFront with an `Expires=<epoch>` query param. Treat them as ephemeral: fetch in the same phase that received the response. Late fetches return 403 / SignatureDoesNotMatch.
 
 ## Log-archive wire formats
 
@@ -334,6 +335,7 @@ Verified live against fetched archives. The `.txt` file extension is misleading 
 | Archive | Top-level type | Element shape |
 | --- | --- | --- |
 | `network_log` | array | `{ status, response_time, method, response_headers, request?, response?, headers, log_source, date, url }` (see "Network log entry shape" below) |
+| `user_steps` | array | `{ message: string, timestamp: int, log_source: int, type: string, args: object }` (unix ms) |
 | `user_events` | array | `{ event: string, params: object, timestamp: int }` (unix ms) |
 | `instabug_log` | array | `{ log_message_date: int, log_message_level: "i" \| "w" \| "e" \| "v", log_message: string }` (unix ms) |
 | `console_log` | array (empty in observed samples) | TBD when a non-empty sample is available |

@@ -222,7 +222,7 @@ The smoke sequence runs only the mapped triggers. The audit's rules degrade by t
 | Unmapped trigger | Rules that SKIP |
 | --- | --- |
 | `forceCrash` | `S1` harness marker on crash channel, `C0*` occurrence identity from crash. If no crash channel evidence is available at all, falls back to whichever channel did land. |
-| `reportBugReport` | All bug-channel-only checks (`C9` via `console_log` when bug-only, `S2` via `user_events` when bug-only). Other channels still cover them. |
+| `reportBugReport` | All bug-channel-only checks (`C9` via `console_log` when bug-only, `S2` via `user_steps` when bug-only). Other channels still cover them. |
 | `setTestPersona` | `A*` user-attribute rules that expected the test persona key. Customer-defined required attributes can still PASS if the app sets them organically. |
 | `fireNetworkBurst` | `C1`–`C7` and `P3` if no network traffic landed from any source. APM / bug / crash channels all need *some* traffic captured. |
 | `exerciseFeatureFlags` | `C8` / `C8b` if the experiments archive ends up empty. |
