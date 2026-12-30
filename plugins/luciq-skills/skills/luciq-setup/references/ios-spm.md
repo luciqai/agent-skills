@@ -94,6 +94,9 @@ Verify the start signature on the live guide, and read the token from `Info.plis
 In SwiftUI apps, interactions on SwiftUI views may be missing from User Steps and Repro Steps unless the app does at least one of the two things below. UIKit views need no extra setup. After adding the start call, tell the user and offer both. Apply only what they pick.
 
 - **Automatic:** add the `LuciqSwiftUIIntegrator` build tool. It records `Button`, `Toggle`, `Slider`, `Stepper` and `onTapGesture` as interactions. It edits the app's Swift files during the build and reverts them afterwards, so say that before adding it. Install steps: https://docs.luciq.ai/ios/setup-luciq-for-ios/integrate-luciq-on-ios/integrate-swiftui-automatic
+  - Xcode 15+ projects set `ENABLE_USER_SCRIPT_SANDBOXING = YES`, which blocks these edits. The build still passes, but no steps are recorded. The app target needs `NO`. Ask the user before changing it.
+  - It skips simulator builds by default. Pass `--enable-simulator` for the smoke build, then run the app and check that a tap appears in User Steps.
+  - In a Run Script phase, add `> /dev/null 2>&1` to the integrator command. Without it, `xcodebuild` may hang on that phase. The tool still writes its own log file.
 - **Manual:** log the interaction in the view's action. Use this for other controls and gestures, such as `Picker`, scrolls and long presses. API: https://docs.luciq.ai/ios/setup-luciq-for-ios/integrate-luciq-on-ios/integrate-swiftui#user-interactions-manual-approach
 
 ```swift
@@ -102,6 +105,8 @@ UserStep(event: .tap)
     .setViewType(.button)
     .logUserStep()
 ```
+
+On some SDK configurations, a tap can appear twice: once from the SDK and once from this setup.
 
 Don't use `Luciq.swizzleOnSwiftUIInteractions` for this. It is deprecated as of 19.14.0.
 
