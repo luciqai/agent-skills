@@ -27,14 +27,14 @@ Tools this skill uses (verbatim names):
 | `read_alerts` | `list` | Existing alert rules — what is already covered, by type and trigger. |
 | `read_alerts` | `init` | Per-app catalog of valid types/triggers/conditions/actions and lookup IDs. Call before creating. Also reveals what the app's plan/platform actually supports. |
 | `app_insights` | — | Top-level health: crash-free sessions (+ rate), ANR, OOM, app hangs, non-fatal crash count, bug totals, and whether APM has data. |
-| `apm_list_groups` | — | Per-entity APM metric values: each network endpoint, launch, flow, screen, and frame-drop group with `apdex_score`, `failure_rate`, `p95_ms`, `p50_ms`, occurrences. Sort ascending by `apdex` / descending by `failure_rate` to find the worst. |
-| `write_alerts` | `create` | Create a recommended alert. State-changing — confirm first. |
+| `apm_list_groups` | — | Per-entity APM metric values: each network endpoint, launch, flow, screen, and screen rendering group (`frame_drop`) with `apdex_score`, `failure_rate`, `p95_ms`, `p50_ms`, occurrences. Sort ascending by `apdex` / descending by `failure_rate` to find the worst. |
+| `write_alerts` | `create` | Create an approved rule. State-changing — confirm first. |
 
 You MUST ground every "this is a gap" claim on a metric value the MCP returned and the absence of a matching rule. Do not recommend from a generic checklist alone.
 
 ## What "good coverage" looks like
 
-Luciq ships a baseline of recommended alerts that encodes sensible defaults. Use it as the reference for both *which* metrics deserve an alert and *what threshold* to set:
+Luciq creates predefined rules for each new app, and this baseline follows their thresholds where one exists. Use it as the reference for both *which* metrics deserve an alert and *what threshold* to set:
 
 | Area | Trigger | Threshold | Window | Notes |
 | --- | --- | --- | --- | --- |
@@ -44,11 +44,13 @@ Luciq ships a baseline of recommended alerts that encodes sensible defaults. Use
 | Flows | `dropoff_rate` | > 30% | 1 day | end_reason in crashes / force_restarts |
 | Screen loading | `apdex` | < 0.7 | 1 day | key screens |
 | Screen rendering | `apdex` | < 0.7 | 1 day | key screens |
-| Overall app | `apdex` (frustration-free sessions) | < 0.8 | 1 day | latest / top releases |
-| Stability | `crash_free_session` / `crash_free_users_overall` | a target like 99% | — | the single most important safety net |
-| Stability (Android) | `anr_free_users_overall` / `anr_free_sessions_overall` | a target like 99% | — | Android only |
+| Overall app | `apdex` (Frustration-free sessions) | < 0.8 (80%) | 1 day | latest / top releases |
+| Stability | `crash_free_session` / `crash_free_users_overall` | a target like 99% | 24 hours | the single most important safety net |
+| Stability (not iOS) | `anr_free_users_overall` / `anr_free_sessions_overall` | a target like 99% | 24 hours | not available on iOS |
 
-These thresholds are the recommended bar. Use them as the alert threshold, and as the line for deciding whether a *current* value is "unhealthy enough" to be a gap.
+These thresholds are the bar. Use them as the rule threshold, and as the line for deciding whether a *current* value is "unhealthy enough" to be a gap.
+
+When the user asks when a new rule will be checked: 24-hour crash-free sessions, crash-free users and ANR-free users run daily at 00:00 UTC. APM, Frustration-free sessions and ANR-free sessions are checked within 1 hour of new data.
 
 ## Workflow
 
@@ -59,7 +61,7 @@ Call `read_alerts(action: "list")`. Build a map of what's already watched: for e
 ### Step 2. Read current health
 
 - Call `app_insights` for the app-level picture: crash-free sessions (and whether it's trending down via `rate`), ANR/OOM/hang presence, non-fatal crash volume.
-- Call `apm_list_groups` per APM metric (`network`, `launch`, `flows`, `screen_loading`, `frame_drop`), sorted to surface the worst entities first. Capture `apdex_score`, `failure_rate`, p95/p50 for the key/high-traffic groups.
+- Call `apm_list_groups` per APM metric (`network`, `launch`, `flows`, `screen_loading`, `frame_drop` for screen rendering), sorted to surface the worst entities first. Capture `apdex_score`, `failure_rate`, p95/p50 for the key/high-traffic groups.
 
 If the app has no data yet (brand-new integration), skip straight to Step 4's baseline recommendation — there are no live metrics to evaluate, so propose the standard baseline as proactive coverage.
 
@@ -96,14 +98,14 @@ For each recommendation the user approves:
 Wire encoding the tool expects (get it right or the rule is silently malformed):
 - Operators are **stringified integers**: `"1"`=equals, `"4"`=less than, `"5"`=greater than, `"8"`=is one of, `"3"`=contains.
 - `trigger_options.time` is the **integer key** from init's time options for that trigger — not `"1h"` or `24`.
-- Apdex (Overall app) thresholds are **0–1 decimals** (`0.8`, not `80`). failure_rate / crash-free / dropoff are literal percentages.
+- Frustration-free sessions (`apdex`, Overall app) thresholds are **0–1 decimals** (`0.8`, not `80`). failure_rate / crash-free / dropoff are literal percentages.
 - p95/p50 thresholds are in **seconds**, not milliseconds.
 - Lookup values (developer / team / tracking-tool IDs) come from init, never invented.
-- APM rules carry a `count` floor so low-traffic noise doesn't trip them.
+- APM rules are checked only when the window has more than 100 occurrences (requests, launches, flows or screen visits), unless the rule has its own Count condition, which replaces that floor. Below the floor the check counts as not met and resolves an open triggered alert.
 
 ### Step 6. Pick a delivery channel
 
-A created alert needs an action or it's silent. Default to `send_email` to the appropriate developers (use init's lookup; `["all"]` if the user has no preference). If the user names Slack/Jira/PagerDuty/etc., use a `forward` action with the tracking-tool ID from init. Don't create an alert with no action.
+A created alert needs an action or it's silent. Default to `send_email` to the current user (init's `write_notes` give the developer id) and confirm the recipients. Use `["all"]`, which emails every app member, only when the user asks for it. If the user names Slack/Jira/PagerDuty/etc., use a `forward` action with the tracking-tool ID from init. Don't create a rule with no action.
 
 ## Style
 
@@ -117,7 +119,7 @@ A created alert needs an action or it's silent. Default to `send_email` to the a
 - "This metric has no alert, so it's a gap." Only if it's also unhealthy. A healthy uncovered metric is not a gap — don't add the alert.
 - "This metric is bad, so add an alert." Check coverage first — if a rule already watches it, adding another is duplication.
 - "I'll set the threshold to the current value (0.45)." No — use the baseline bar (0.7). An alert pinned to today's bad number won't tell you when things get worse.
-- "I'll create the alert without calling init." Don't — you'll send a type/trigger or lookup ID the app doesn't support and the write fails or corrupts the rule.
-- "ANR is a gap, I'll add it" — on an iOS app. ANR is Android-only. Report the gap with the platform caveat instead of creating an invalid rule.
+- "I'll create the rule without calling init." Don't — you'll send a type/trigger or lookup ID the app doesn't support and the write fails or corrupts the rule.
+- "ANR is a gap, I'll add it" — on an iOS app. ANR-free rules are not available on iOS. Report the gap with the platform caveat instead of creating an invalid rule.
 - "I'll recommend the full baseline even though the app's metrics are all healthy." For an app with data, recommend only real gaps. The full baseline is for brand-new apps with no data yet.
 - "I'll create twelve alerts, one per endpoint." That's how you manufacture the noise `luciq-alert-noise` has to clean up. Scope to key/high-traffic metrics.

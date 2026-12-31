@@ -48,11 +48,11 @@ Each entry below has:
 
 ## Dashboard-only (no SDK work, configured in Luciq UI)
 
-### Alerts & Rules
+### Alerts & rules
 
 - **What it is.** Per-product alert templates — crash-free rate drop, perf regression, bug spike, network failure pattern, accelerating-crash detection, rollout regression. Delivers to Slack, email, webhooks.
 - **Unlocks when.** The originating product is active. Predefined alerts can be enabled with one click per product; triggered alerts need custom conditions.
-- **Where it lives.** Dashboard → Settings → Alerts & Rules.
+- **Where it lives.** Dashboard → Settings → Alerts & rules.
 - **Handoff copy.** *"For each active product, predefined alert templates are one-click enable at `<dashboard URL>/settings/alerts`. The relevant templates for you: `<list per active product>`."*
 
 ### Rollout Management
