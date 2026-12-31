@@ -150,11 +150,11 @@ These confirm the smoke actually ran. They SKIP in tier T1 (telemetry-only mode)
 | Code | Check | Evidence source |
 | --- | --- | --- |
 | `S1` | Harness marker present (`current_view == "LuciqVerifyHarness"`) | `state.fields.current_view` |
-| `S2` | User steps / breadcrumbs captured at expected threshold | Bug path: `state.logs.user_events.url` — dedicated breadcrumbs archive. Crash path: inside `state.logs.compressed_logs` archive (fetch + parse). SKIP if archive `is_empty_array: true` |
+| `S2` | User steps / breadcrumbs captured at expected threshold | Bug path: `state.logs.user_steps.url` — dedicated user steps archive. Crash path: inside `state.logs.compressed_logs` archive (fetch + parse). SKIP if archive `is_empty_array: true` |
 
 **Remediation when `S*` fail**:
 - `S1` missing → the harness Activity / View Controller isn't surfacing as `current_view` at the moment `forceCrash()` fires. Confirm the harness screen is foregrounded; in reuse mode confirm `harness.reused_surface.marker_view` matches what the screen actually surfaces.
-- `S2` empty → either user_steps is disabled at the workspace level (declare via `features.user_steps.workspace_disabled: true`) OR the SDK didn't capture steps during the smoke (the harness may need a few `Luciq.logUserEvent(...)` calls to make S2 deterministic).
+- `S2` empty → either user_steps is disabled at the workspace level (declare via `features.user_steps.workspace_disabled: true`) OR the SDK didn't capture steps during the smoke (tap through a few views before sending the report; `Luciq.logUserEvent(...)` calls don't count, because they go to `user_events`). On iOS, also check whether the smoke ran on SwiftUI views: their interactions may be missing without `LuciqSwiftUIIntegrator` or manual `UserStep` logging. The integrator skips simulator builds unless `--enable-simulator` is passed. See the SwiftUI rows in `extractors-ios.md` › *Anti-patterns to flag*.
 
 ## PII (`P*`)
 
@@ -162,7 +162,7 @@ PII regexes come from the rule pack. The skill must not invent them — false po
 
 | Code | Check | Evidence source |
 | --- | --- | --- |
-| `P1` | PII regex scan over user steps clean | Bug path: `state.logs.user_events.url` (cleanest — dedicated archive). Crash path: text content of `state.logs.compressed_logs` archive; SKIP if `is_empty_array: true` |
+| `P1` | PII regex scan over user steps clean | Bug path: `state.logs.user_steps.url` and `state.logs.user_events.url` (cleanest — dedicated archives). Crash path: text content of `state.logs.compressed_logs` archive; SKIP if `is_empty_array: true` |
 | `P2` | PII regex scan over attribute values clean | `state.fields.user_attributes` (crash + bug) + bug path's `state.logs.user_data.url` + APM `user_attributes` / `custom_attributes` blocks |
 | `P3` | PII regex scan over URL query strings clean | APM (primary); bug path's `network_log.url` (mid); crash path's `compressed_logs` (fallback) |
 | `P4` | PII regex scan over identity fields | `state.user.email`, `state.user.name`, `state.fields.email`, `state.fields.user_name`. On bug payload, top-level `email` field also exists — scan that too. Empty values pass trivially; non-empty must not match regex |
