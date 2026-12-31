@@ -37,7 +37,7 @@ You MUST base every "this alert is noisy" claim on a value the MCP returned. Do 
 
 ## What "noisy" means
 
-Luciq counts how often each rule's conditions are met today and on the previous 6 UTC days, and exposes it as `conditions_met_count` on the `read_alerts` list response (the trigger count on the dashboard's **Alerts & rules** page). This skill uses `> 4` matches as the entry filter for "look closer", not as the verdict. The 4 is this skill's cut-off, not a product setting.
+Luciq counts how often each rule's conditions are met today and on the previous 6 UTC days, and exposes it as `conditions_met_count` on the `read_alerts` list response (the trigger count on the dashboard's **Alerts & rules** page). This skill uses `> 4` matches as the entry filter for "look closer", not as the verdict. The 4 is this skill's cut-off; the dashboard shows no noise level.
 
 A rule is genuinely noisy when both hold:
 1. It matches often (`conditions_met_count` is high relative to the others, and well above 4), AND
